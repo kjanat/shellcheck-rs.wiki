@@ -10,7 +10,6 @@
 | `rust-port`           | master                                                                   |                 211 | hand-written Rust port in `rust/` plus the conformance harness, `DIVERGENCES.md`, `PARITY-NOTES.md`, `rust/PERF.md`                                                                  |
 | `h2r-compiler`        | master                                                                   |                 179 | GHC-Core-to-Rust compiler (`compiler/`, `crates/h2r-*`), the generated-program layer crates (`crates/hs-*`, `crates/shellcheck-core`, `crates/rshellcheck`), `crates/h2r-rt/PERF.md` |
 | `bench`               | master                                                                   |                   7 | benchmark harness in `bench/`, `.github/workflows/bench.yml`, archived results under `bench/results/`                                                                                |
-| `claude/bench-9w9ers` |                                                                          |                     | the session branch the bench work was developed on before it was pushed to `bench`; nothing unique lives there                                                                       |
 
 All three experiment branches keep the upstream Haskell tree in place (`src/ShellCheck/*.hs`, `ShellCheck.cabal`, `test/`) because every one of them builds the Haskell binary as its oracle. Each branch has its own `mise.toml` and `mise.lock`; the bench branch builds the other two in git worktrees using *their* lockfiles.
 

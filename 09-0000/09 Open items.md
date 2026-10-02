@@ -39,7 +39,6 @@
 *Needs a human; the agent was not permitted.*
 
 - Delete `.bench/target/h2r-tests` (4 GB) and the 18 finished agent worktrees under `.claude/worktrees` (`git worktree remove --force` each, then `git worktree prune`); the `worktree-agent-*` branches can be deleted too.
-- The session branch `claude/bench-9w9ers` holds nothing unique.
 
 **[⬆ Top](#idtop)**
 
