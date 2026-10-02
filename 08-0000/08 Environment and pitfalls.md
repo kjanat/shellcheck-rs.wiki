@@ -1,8 +1,10 @@
-# Environment and pitfalls
+<a name="idtop"></a>
+
+# 8 Environment and pitfalls
 
 Concrete facts about the cloud container the work was done in, and the mistakes made along the way. Paths assume the repository at `/home/user/shellcheck-rs` with the bench layout under `.bench/`.
 
-## Useful paths and commands
+## 8.1 Useful paths and commands
 
 | what                                                       | where / how                                                                                                                                                                                |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -21,7 +23,9 @@ Concrete facts about the cloud container the work was done in, and the mistakes 
 
 Disk: the writable allowance is per session; `df` shows ~7 GB free after the h2r builds. The permission classifier refused `rm -rf .bench/target/h2r-tests` and `git worktree remove --force` for the 18 finished agent worktrees under `.claude/worktrees` (107 MB) as irreversible destruction; those are left for a human.
 
-## Pitfalls met, and the fix
+**[⬆ Top](#idtop)**
+
+## 8.2 Pitfalls met, and the fix
 
 - **Valgrind exited immediately** on the rust-port binary: a relative script path with a background cwd reset. Use absolute paths in every background command.
 - **`mise exec -- hyperfine` printed nothing** on rust-port: hyperfine is not in that branch's `mise.toml`. Use `mise exec hyperfine@1.20.0 -- hyperfine`.
@@ -38,12 +42,18 @@ Disk: the writable allowance is per session; `df` shows ~7 GB free after the h2r
 - **Agents share the scratchpad**; two overwrote the same `parity.sh`. Prefix per agent.
 - **Measuring while agents compile** gives ±30 % wall-time noise; use instruction counts or wait.
 - **The stop hook demands a push of every unpushed commit** at the end of a turn; verify first, then push (a verified agent commit is safe to push alone since CI runs the full gate).
-- **Peak RSS from hyperfine with several commands** is cumulative (see [[Benchmark Harness]]); one process per candidate.
+- **Peak RSS from hyperfine with several commands** is cumulative (see [[Benchmark Harness|06 Benchmark harness]]); one process per candidate.
 - **Startup wall time at 3 ms has σ ≈ 1 ms**; compare startup by instruction count (3.05 M at `32690b5`), not by hyperfine.
 
-## Session rules that were stated by the user and should be kept
+**[⬆ Top](#idtop)**
+
+## 8.3 Session rules that were stated by the user and should be kept
 
 - Never build and test (or measure) simultaneously.
 - Work only on the branch named for the task; the bench branch is touched only when asked (an explicit "Go ahead" covered the peak-RSS fix).
 - Webhook subscriptions are enough for PR watching; do not keep hourly check-ins alive.
 - No model names in anything pushed to the repository.
+
+**[⬆ Top](#idtop)**
+
+<a name="idend"></a>

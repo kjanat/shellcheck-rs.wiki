@@ -1,8 +1,12 @@
-# Rust port performance
+<a name="idtop"></a>
+
+# 3 Rust port performance
 
 The full record is `rust/PERF.md` on `rust-port`. This page is the narrative and the numbers; PERF.md has the specs, acceptance lists and "as built" paragraphs.
 
-## Starting point (2026-09-28 bench, port at `5d3fe06`)
+## 3.1 Starting point
+
+*2026-09-28 bench, port at `5d3fe06`.*
 
 The port was faster than upstream on small inputs and *slower and far hungrier* on large ones:
 
@@ -14,7 +18,11 @@ The port was faster than upstream on small inputs and *slower and far hungrier* 
 
 Per phase (`conformance bench`), cfg was 85 % of medium and 90 % of large and grew 7.3× for 2.66× more lines: **quadratic**.
 
-## Round 1: the quadratic CFG state (WP-R1, `cdf4a1c`)
+**[⬆ Top](#idtop)**
+
+## 3.2 Round 1: the quadratic CFG state
+
+*WP-R1, `cdf4a1c`.*
 
 **Root cause.** `cfg_analysis::VMap<V>` was a `BTreeMap<String, V>` cloned on every state copy, and `Ctx::process` copied the state about six times per CFG node, while `internal_to_external` rebuilt a flat map per node at the end. Haskell does the same operations on `Data.Map`, which shares structure, so there it is O(nodes · log vars); in Rust it was O(nodes · vars). Callgrind on medium: 9.67 G instructions, 87 % in `analyze_control_flow`, `BTreeMap::clone` 45 %. Massif: 38 % of the 1.43 GB peak was map clones.
 
@@ -33,9 +41,13 @@ Per phase (`conformance bench`), cfg was 85 % of medium and 90 % of large and gr
 
 Startup went from 31.6 M to 3.2 M instructions (63 % of it had been `insert_global` from `create_environment_state`).
 
-**WP-R0** (`a8266e6`) rode along: two parity fixes found by CI's seed-156 fuzz (see [[Rust Port]]).
+**WP-R0** (`a8266e6`) rode along: two parity fixes found by CI's seed-156 fuzz (see [[Rust Port|02 Rust port]]).
 
-## Round 2: the remaining CFG constant, hashing, dispatch (`9e8fcb1`, `8f5525e`, `32690b5`)
+**[⬆ Top](#idtop)**
+
+## 3.3 Round 2: the remaining CFG constant, hashing, dispatch
+
+*`9e8fcb1`, `8f5525e`, `32690b5`.*
 
 Callgrind on large after WP-R1: 4.53 G instructions. `analyze_control_flow` 61 %, of which 35 % was Haskell's `addDeps` step (`patch_state(base, state)` for every node of every invocation: O(|dependency base| · log n) per node, twice); `build_graph` 15 %; parser 15 %; `analyze_with` 15 % (the 73 `CommandCheck`s ran on every AST node: 2.4 M calls); SipHash on integer-keyed maps 8.7 %; `memcmp` on `Rc<str>` keys 9 %; `drop_glue::<Parameters>` 4 %.
 
@@ -61,7 +73,11 @@ Per phase after round 2: medium 131 ms = parse 25 / cfg 52 / checks 34; large 43
 
 Cumulative since `5d3fe06`: medium 2.87 s → 166 ms (17×), large 31 s → 475 ms (65×), large RSS 8.7 GiB → 122 MiB (72×).
 
-## What is next (in `rust/PERF.md`)
+**[⬆ Top](#idtop)**
+
+## 3.4 What is next
+
+*In `rust/PERF.md`.*
 
 - **WP-R5** (correctness first): `Ctx::invocations` → `BTreeMap<Vec<Node>, _>` so the merge order for multi-invocation nodes is Haskell's; then gate, fuzz several seeds, snapshot. Any change is a latent nondeterminism fixed.
 - Parser (23 % of large): `Vec<Context>::clone` 176 M in `try_parse`/`sub_parser`/`read_pending_heredocs`; restore the context stack by truncation where the attempt is balanced; `pending_heredocs`/`heredoc_bodies` cloned per `try_parse`.
@@ -69,8 +85,14 @@ Cumulative since `5d3fe06`: medium 2.87 s → 166 ms (17×), large 31 s → 475 
 - Checks (27 %): `caai_get_associative_arrays` 104 M (walks the tree per call?), `check_pipe_to_nowhere` 46 M, `check_redirect_to_same` 32 M, `check_number_comparisons` 29 M; `ForShell` as one check resolving the shell once (8 virtual calls per node today).
 - Optional: an in-crate persistent tree to drop the `im-rc` dependency if its license or supply-chain score is a concern.
 
-## Methodology notes specific to this branch
+**[⬆ Top](#idtop)**
+
+## 3.5 Methodology notes specific to this branch
 
 - Instruction counts (callgrind, `-f gcc` on `.bench/corpus/{medium,large}.sh`) are the A/B currency: deterministic to the last digit, unaffected by parallel builds. Wall time (hyperfine, 10 runs, warm-up 2, `-N`, `-i` because the exit code is non-zero when there are findings) and peak RSS (Python `os.wait4` → `ru_maxrss`) are measured only when nothing else is building.
 - Per-phase `conformance bench` numbers for `params-other` and `resolve` are differences of totals and jump around; `cfg`, `parse` and `checks` are directly timed.
 - `callgrind_annotate --inclusive=yes` is unusable for recursive frames (`'2` suffixes show > 100 %); read the non-recursive callers (`--tree=caller`) instead. `stack_analysis` looked like 20 % and was really ~1 % for that reason.
+
+**[⬆ Top](#idtop)**
+
+<a name="idend"></a>

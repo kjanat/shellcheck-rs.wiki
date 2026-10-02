@@ -1,8 +1,12 @@
-# H2R: the Haskell → Rust compiler (`h2r-compiler`, PR #2)
+<a name="idtop"></a>
+
+# 4 H2R compiler
+
+*The Haskell → Rust compiler. Branch `h2r-compiler`, [PR #2](https://github.com/kjanat/shellcheck-rs/pull/2).*
 
 Goal: turn upstream ShellCheck into a native Rust program **without hand-porting it** and without a GHC runtime clone. GHC does what it is good at (parse, typecheck, desugar, simplify, demand analysis, worker/wrapper, specialisation); the compiler consumes **optimised Core** dumped by a GHC plugin, normalises it in a closed world, lowers it to a proof-carrying IR ("NIR") and emits Rust against a small lazy runtime (`h2r-rt`). The authoritative document is `compiler/README.md` on the branch (long, with per-milestone accounting); `todo.md` lists open items.
 
-## Pipeline
+## 4.1 Pipeline
 
 ```
 ShellCheck Haskell
@@ -20,7 +24,11 @@ ShellCheck Haskell
 
 Libraries are compiled into the world from source: `containers`, `transformers`, `mtl`, `base` are rebuilt with the plugin under their installed unit ids (`mise run extract:libraries`), and `h2r extract interfaces` fails unless every rebuilt interface matches the installed one (all 359 do). `parsec` extracts but is not yet loaded by the `lower:*` tasks.
 
-## Crates (`crates/`)
+**[⬆ Top](#idtop)**
+
+## 4.2 Crates
+
+*`crates/`.*
 
 | crate                                       | role                                                                                                                                                                            |
 | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -36,7 +44,11 @@ Libraries are compiled into the world from source: `containers`, `transformers`,
 | `h2r-canary`                                | the differential canary: a declarative fixture table, emitted + compiled + run against the Haskell oracle in parallel (20 838 comparisons, 163 evidence checks)                 |
 | `h2r-conformance`                           | gate/fuzz/corpus against the GHC oracle for the compiled ShellCheck binary (`--candidate`)                                                                                      |
 
-## Milestones (state on the branch)
+**[⬆ Top](#idtop)**
+
+## 4.3 Milestones
+
+*State on the branch.*
 
 - **M1–M2.4** done: residual-laziness census (2242 thunk sites), lazy-argument receivers (8351), Parsec CPS roles, tuple transport vs value (2584 constructions), representation of fields/spines/text, dump format bump, closed-world class-op census (565 dispatch sites, not one dictionary statically known), dictionary and higher-order milestone with independent re-derivation (606 positive claims, 0 disagreements on seven dumps).
 - **M3** the lowering: `Main.main`-rooted live set, post-CoreTidy dumps (9795 live / 3957 dead of 13 752 bindings), NIR with explicit `Delay`/`Force`, closures, instruction origins, no `OpaqueCore` fallback. M3d (polymorphism and typeclass specialisation as *instances*) done. Canonical coverage grew from 2624 to 9124 lowered owners as blockers fell (constructors, thunk regions, recursion, closures, specialisation, characters/strings/casts, unboxed tuples, library list functions and predicates, `base` in the world).
@@ -47,7 +59,9 @@ Libraries are compiled into the world from source: `containers`, `transformers`,
 
 Open compiler items (from `todo.md`): IO story (`State# RealWorld`, where IO is supplied), method fields that are cast lambdas, compiling `ghc-prim`/`text`/`filepath`/`regex-tdfa`/`aeson`/`fgl`/`Diff`/`vector` from source, `FCallId` in the dump, non-tail recursion stack cost (560 B/level vs GHC's 18), `Set.insert` loop 10.9× GHC's time, gate-8 attribution, milestone tags.
 
-## Build and verification costs
+**[⬆ Top](#idtop)**
+
+## 4.4 Build and verification costs
 
 | step                                                                                    |          time | notes                                                                                                                                                                         |
 | --------------------------------------------------------------------------------------- | ------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -62,8 +76,14 @@ Open compiler items (from `todo.md`): IO story (`State# RealWorld`, where IO is 
 
 The binary is 138 MiB (vs 15.5 MiB upstream, 5.3 MiB rust-port). Startup is ~28 ms because of the size and the literal/site tables.
 
-## Key mise tasks
+**[⬆ Top](#idtop)**
+
+## 4.5 Key mise tasks
 
 `mise run check` (format, lint, tests, plugin build), `mise run plugin`, `mise run extract` / `extract:libraries` / `matrix`, `mise run lower:leaf|program|coverage|specialize|sites`, `mise run canary` / `canary:extract` / `canary:explain`, `mise run conformance` / `conformance:fuzz` / `conformance:corpus`, `mise run baseline*` (historical dump reconstruction and reports), `mise run proofs`, `mise run perf:ab`, `mise run rt:instrs`, `mise run oracle` (cabal test upstream).
 
-For the runtime optimisation work, see [[H2R Runtime Performance]].
+For the runtime optimisation work, see [[H2R Runtime Performance|05 H2R runtime performance]].
+
+**[⬆ Top](#idtop)**
+
+<a name="idend"></a>

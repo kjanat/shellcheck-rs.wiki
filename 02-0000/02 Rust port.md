@@ -1,8 +1,12 @@
-# Rust port (`rust-port`, PR #1)
+<a name="idtop"></a>
+
+# 2 Rust port
+
+*Branch `rust-port`, [PR #1](https://github.com/kjanat/shellcheck-rs/pull/1).*
 
 A structural, module-for-module port of the Haskell to Rust. The guiding principle: **the port reads like the Haskell**, so a divergence can be traced to a line in `Parser.hs`, and an invented condition stands out as one. Parity is enforced mechanically, not by review.
 
-## Layout
+## 2.1 Layout
 
 ```
 rust/
@@ -23,7 +27,11 @@ Haskell → Rust file mapping: `ASTLib.hs` = `ast_lib.rs`, `Data.hs` = `data.rs`
 
 Dependencies of the library: `regex` (mirrors regex-tdfa) and, since WP-R1, `im-rc` 15.1 (persistent `OrdMap`, MPL-2.0; GPL-compatible, flagged by Socket as license score 70). Everything else is std. The core is IO-free so an LSP or other tool can embed it.
 
-## The conformance harness (`cargo run --release -p conformance -- <cmd>`)
+**[⬆ Top](#idtop)**
+
+## 2.2 The conformance harness
+
+*`cargo run --release -p conformance -- <cmd>`.*
 
 The oracle is the Haskell binary built from the same tree (`.cache/shellcheck-oracle` in CI; `--oracle PATH` or `ORACLE=` otherwise). The banner says MISMATCH if the oracle's version is not the tree's.
 
@@ -44,7 +52,9 @@ In CI every finding is also a GitHub Actions annotation (via the `actions-rs` cr
 
 **Refactor instruments** (`mise run snapshot | coverage | mutants`): snapshot gates every refactor (it is deliberately not an oracle comparison, so "still diverges identically" is success); coverage is 85.1 % regions / 84.7 % lines of `shellcheck-rs` from the corpus; `cargo mutants` has 7499 mutants workspace-wide, run it scoped.
 
-## Known parity facts
+**[⬆ Top](#idtop)**
+
+## 2.3 Known parity facts
 
 - Upstream oracle crash: `checkCmd` is non-exhaustive on `coproc` inside `$(...)`; the fuzzer reports it as an upstream defect, not a divergence.
 - `PARITY-NOTES.md` lists upstream diagnostics that are wrong or strange, each run through bash 5.2.21 and dash 0.5.12 as the arbiter; most are reproduced on purpose.
@@ -52,7 +62,11 @@ In CI every finding is also a GitHub Actions annotation (via the `actions-rs` cr
 - Command-check ordering: for two checks registered under one `CommandName`, the port runs them in registration order with `Exactly`/`Basename` interleaved, Haskell's `insertWith composeAnalyzers` runs the later-registered first and all `Exactly` before all `Basename`. It is unobservable because the final comment list is sorted; recorded in `rust/PERF.md` under WP-R4.
 - Pre-existing nondeterminism (not observable today): `Ctx::invocations` in `cfg_analysis.rs` is a `HashMap<Vec<Node>, _>` with `RandomState`, iterated before merging the states of nodes reached from several call paths; Haskell's `M.Map` iterates by key. Fix proposed as WP-R5 (`BTreeMap`).
 
-## Rules for changing the port (from `.claude/CLAUDE.md` and PERF.md)
+**[⬆ Top](#idtop)**
+
+## 2.4 Rules for changing the port
+
+*From `.claude/CLAUDE.md` and PERF.md.*
 
 1. One definition per helper (grep before adding one); no blanket `#![allow(..)]`; every touched file clippy-clean under `cargo lint`.
 2. A check is only registered once both conformance commands agree about its codes.
@@ -61,7 +75,11 @@ In CI every finding is also a GitHub Actions annotation (via the `actions-rs` cr
 5. Add unit tests next to the code (`cargo test -p shellcheck-rs`, 1524 tests at `0c9cb40`); the Rust tests are the `prop_` tests ported plus the port's own.
 6. `mise run fmt` (dprint) before committing; CI enforces it.
 
-## Fast loops (measured in the cloud container)
+**[⬆ Top](#idtop)**
+
+## 2.5 Fast loops
+
+*Measured in the cloud container.*
 
 | loop                                                                    |                time |
 | ----------------------------------------------------------------------- | ------------------: |
@@ -72,3 +90,7 @@ In CI every finding is also a GitHub Actions annotation (via the `actions-rs` cr
 | `conformance snapshot`                                                  |             seconds |
 | byte parity on the four corpus scripts (sha256 of stdout, both formats) |             seconds |
 | callgrind on `large.sh`                                                 |              ~1 min |
+
+**[⬆ Top](#idtop)**
+
+<a name="idend"></a>
