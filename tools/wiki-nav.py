@@ -6,7 +6,6 @@ from pathlib import Path
 
 REPO = "https://github.com/kjanat/shellcheck-rs"
 UPSTREAM = "https://github.com/koalaman/shellcheck"
-TOP = "**[⬆ Top](#idtop)**"
 PAGE = re.compile(r"^(\d{2}) (.+)\.md$")
 NUMBERED = re.compile(r"^\d+(?:\.\d+)*\s+")
 
@@ -48,66 +47,39 @@ def renumber(path, n, title):
     return sections
 
 
-def badge(loc):
-    return f'<img height="15px" src="https://img.shields.io/badge/loc-{loc.replace("-", "--")}-808080" alt="Location {loc}">'
+SEPARATOR = "&ensp;·&ensp;"
 
 
-def nav(prev, nxt, labels):
-    cells = []
-    if prev:
-        cells.append(
-            f'<td align="center"><a href="{prev}" title="Previous page">{"⬅️ Previous" if labels else "⬅️"}</a></td>'
-        )
-    cells.append(
-        f'<td align="center"><a href="Home" title="Home">{"🏠 Home" if labels else "🏠"}</a></td>'
-    )
-    if nxt:
-        cells.append(
-            f'<td align="center"><a href="{nxt}" title="Next page">{"Next ➡️" if labels else "➡️"}</a></td>'
-        )
-    return '<table align="center"><tr>\n' + "\n".join(cells) + "\n</tr></table>"
-
-
-def toc(index, current):
-    parts = ['<a href="Home">Home</a>', ""]
+def sidebar(index, current):
+    lines = ["**[Home](Home)**" if current is None else "[Home](Home)", ""]
     for n, url, title, sections in index:
-        parts.append(f"<details{' open' if n == current else ''}>")
-        parts.append(f'<summary><a href="{url}">{n}&ensp;{title}</a></summary>')
-        parts.append("")
-        for heading, text in sections:
-            parts.append(
-                f"&emsp;[{heading.split(' ', 1)[0]}&ensp;{text}]({url}#{slug(heading)})<br>"
-            )
-        parts.append("</details>")
-        parts.append("")
-    return "\n".join(parts).rstrip("\n")
+        entry = f"[{title}]({url})"
+        lines.append(f"{n}. **{entry}**" if n == current else f"{n}. {entry}")
+        if n == current:
+            for heading, text in sections:
+                number = heading.split(" ", 1)[0]
+                lines.append(f"   - [{number} {text}]({url}#{slug(heading)})")
+    lines += ["", '<sub><a href="#idend">↓ End of page</a></sub>']
+    return "\n".join(lines) + "\n"
 
 
-def sidebar(index, current, loc, prev, nxt):
+def footer(prev, nxt, home):
+    links = []
+    if prev:
+        links.append(f'<a href="{prev[0]}">← {prev[1]}</a>')
+    if not home:
+        links.append('<a href="Home">Home</a>')
+    if nxt:
+        links.append(f'<a href="{nxt[0]}">{nxt[1]} →</a>')
+    colophon = [
+        '<a href="#idtop">Top</a>',
+        f'<a href="{REPO}">shellcheck-rs</a>',
+        f'<a href="{UPSTREAM}">upstream ShellCheck</a>',
+        "© 2026 Kaj Kowalski",
+    ]
     return (
-        "\n\n".join([
-            f"### Wiki contents&ensp;{badge(loc)}",
-            nav(prev, nxt, False),
-            toc(index, current),
-            '<table align="center"><tr><td><a href="#idend"><strong>⬇️ End of page</strong></a></td></tr></table>',
-        ])
-        + "\n"
-    )
-
-
-def footer(loc, prev, nxt):
-    return (
-        "\n\n".join([
-            f'<p align="right">{badge(loc)}</p>',
-            nav(prev, nxt, True),
-            '<p align="center"><strong>shellcheck-rs knowledge base&nbsp;&middot;&nbsp;Copyright &copy; 2026 Kaj Kowalski</strong></p>',
-            '<p align="center">\n'
-            '<a href="#idtop">⬆️ Top</a>&emsp;|&emsp;\n'
-            f'<a href="{REPO}">Main repository</a>&emsp;|&emsp;\n'
-            f'<a href="{REPO}/pulls">Pull requests</a>&emsp;|&emsp;\n'
-            f'<a href="{UPSTREAM}">Upstream ShellCheck</a></p>',
-        ])
-        + "\n"
+        f'<p align="center">{SEPARATOR.join(links)}</p>\n\n'
+        f'<p align="center"><sub>{SEPARATOR.join(colophon)}</sub></p>\n'
     )
 
 
@@ -135,15 +107,15 @@ def main():
     if not index:
         sys.exit(f"{wiki}: no NN-0000 page folders")
 
-    urls = [url for _, url, _, _ in index]
-    (wiki / "_Sidebar.md").write_text(sidebar(index, None, "root", None, urls[0]))
-    (wiki / "_Footer.md").write_text(footer("root", None, urls[0]))
+    targets = [(url, f"{n} {title}") for n, url, title, _ in index]
+    (wiki / "_Sidebar.md").write_text(sidebar(index, None))
+    (wiki / "_Footer.md").write_text(footer(None, targets[0], True))
     for i, (n, _, _, _) in enumerate(index):
-        prev = urls[i - 1] if i > 0 else None
-        nxt = urls[i + 1] if i + 1 < len(urls) else None
-        loc = f"{n:02d}-0000"
-        (wiki / loc / "_Sidebar.md").write_text(sidebar(index, n, loc, prev, nxt))
-        (wiki / loc / "_Footer.md").write_text(footer(loc, prev, nxt))
+        prev = targets[i - 1] if i > 0 else None
+        nxt = targets[i + 1] if i + 1 < len(targets) else None
+        folder = wiki / f"{n:02d}-0000"
+        (folder / "_Sidebar.md").write_text(sidebar(index, n))
+        (folder / "_Footer.md").write_text(footer(prev, nxt, False))
 
 
 main()
