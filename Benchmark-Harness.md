@@ -4,17 +4,17 @@ Compares `upstream` (koalaman's release, installed by mise from `mise.lock`), `r
 
 ## Files
 
-| file | role |
-| --- | --- |
-| `bench/candidates.toml`, `bench/candidates.py` | what each candidate is, how it is resolved (branch → commit, release → version) and its cache key |
-| `bench/build.sh`, `bench/build/{h2r,rust-port}.sh` | build/fetch a candidate into `.bench/bin/<name>/shellcheck` + `manifest.json`; same entry point as CI; `BENCH_SHA_RUST_PORT`/`BENCH_SHA_H2R` pin a commit |
-| `bench/corpus.py` | deterministic generated corpus (seed 20260928): startup (2 lines), small (~150), medium (~1500), large (~4000), `many/` (120 small scripts); checksum recorded in every `run.json` |
-| `bench/scenarios.toml` | startup, small, medium, large, large-json1, many; all `-f gcc` except large-json1 |
-| `bench/run.py` | pre-check, then shuffled rounds of hyperfine `-N`; one hyperfine process per candidate per round; exports `raw/roundNN-<scenario>-<candidate>.json`; `run.json` version 2 with `config.memory_isolated` |
-| `bench/analyze.py` | statistics, `report.md`, `summary.json`, plots; `--selftest` |
-| `.github/workflows/bench.yml` | resolve → build (one job per candidate, content-keyed binary cache) → bench on one runner |
-| `bench/results/2026-09-28-local/` | the first full local run, archived |
-| `mise.toml` tasks | `bench`, `bench:candidates`, `bench:build`, `bench:corpus`, `bench:run`, `bench:analyze`, `bench:clean`, `bench:selftest` |
+| file                                               | role                                                                                                                                                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `bench/candidates.toml`, `bench/candidates.py`     | what each candidate is, how it is resolved (branch → commit, release → version) and its cache key                                                                                                       |
+| `bench/build.sh`, `bench/build/{h2r,rust-port}.sh` | build/fetch a candidate into `.bench/bin/<name>/shellcheck` + `manifest.json`; same entry point as CI; `BENCH_SHA_RUST_PORT`/`BENCH_SHA_H2R` pin a commit                                               |
+| `bench/corpus.py`                                  | deterministic generated corpus (seed 20260928): startup (2 lines), small (~150), medium (~1500), large (~4000), `many/` (120 small scripts); checksum recorded in every `run.json`                      |
+| `bench/scenarios.toml`                             | startup, small, medium, large, large-json1, many; all `-f gcc` except large-json1                                                                                                                       |
+| `bench/run.py`                                     | pre-check, then shuffled rounds of hyperfine `-N`; one hyperfine process per candidate per round; exports `raw/roundNN-<scenario>-<candidate>.json`; `run.json` version 2 with `config.memory_isolated` |
+| `bench/analyze.py`                                 | statistics, `report.md`, `summary.json`, plots; `--selftest`                                                                                                                                            |
+| `.github/workflows/bench.yml`                      | resolve → build (one job per candidate, content-keyed binary cache) → bench on one runner                                                                                                               |
+| `bench/results/2026-09-28-local/`                  | the first full local run, archived                                                                                                                                                                      |
+| `mise.toml` tasks                                  | `bench`, `bench:candidates`, `bench:build`, `bench:corpus`, `bench:run`, `bench:analyze`, `bench:clean`, `bench:selftest`                                                                               |
 
 Everything generated lands under `.bench/` (git-ignored): `src/<name>` worktrees, `target/<name>` cargo targets, `bin/<name>/`, `corpus/`, `results/<timestamp>/`.
 

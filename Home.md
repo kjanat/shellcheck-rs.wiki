@@ -2,12 +2,12 @@
 
 `kjanat/shellcheck-rs` is a fork of [koalaman/shellcheck](https://github.com/koalaman/shellcheck) that carries three experiments on top of the upstream Haskell code. This wiki distils what was learned while building, measuring and optimising them, so that anyone (a person or an agent) can pick the work up without re-deriving it.
 
-| branch | what it is | PR | state (2026-10-02) |
-| --- | --- | --- | --- |
-| `master` | mirror of upstream ShellCheck (0.11.0 line, head `9af7ee2`) | | the oracle every experiment is gated against |
-| `rust-port` | a hand-written, structurally faithful Rust port under `rust/` | [#1](https://github.com/kjanat/shellcheck-rs/pull/1) | byte-identical to upstream on every gate; 6–13× faster than upstream, 2–10× less memory |
+| branch         | what it is                                                                             | PR                                                   | state (2026-10-02)                                                                                                      |
+| -------------- | -------------------------------------------------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `master`       | mirror of upstream ShellCheck (0.11.0 line, head `9af7ee2`)                            |                                                      | the oracle every experiment is gated against                                                                            |
+| `rust-port`    | a hand-written, structurally faithful Rust port under `rust/`                          | [#1](https://github.com/kjanat/shellcheck-rs/pull/1) | byte-identical to upstream on every gate; 6–13× faster than upstream, 2–10× less memory                                 |
 | `h2r-compiler` | a Haskell→Rust compiler that consumes GHC Core and emits Rust (`compiler/`, `crates/`) | [#2](https://github.com/kjanat/shellcheck-rs/pull/2) | compiles all of ShellCheck, output byte-identical; ~8× slower than upstream, floor reached for incremental runtime work |
-| `bench` | a statistically rigorous benchmark harness comparing the three (`bench/`) | | runs in CI, results trustworthy including per-candidate peak RSS |
+| `bench`        | a statistically rigorous benchmark harness comparing the three (`bench/`)              |                                                      | runs in CI, results trustworthy including per-candidate peak RSS                                                        |
 
 ## Pages
 

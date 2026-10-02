@@ -4,14 +4,14 @@ The compiled ShellCheck was ~19–20× slower than GHC's binary when the work st
 
 ## Where the time went (callgrind, 150-line script, `1e14647`: 7.6 G instructions)
 
-| bucket | share |
-| --- | ---: |
-| mimalloc alloc/free (76 M allocations for one small script) | ~22 % |
-| `Rc` drop chains (Node, ClosureCode, Field, Vec) | ~16 % |
-| lazy machinery (`chase`, `Data::force`, node copies) | ~13 % |
-| `Closure::apply` + argument vectors | ~7 % |
-| constructor-name `memcmp` | ~1 % |
-| generated code proper | the rest (opt-level 3 measured 0 %) |
+| bucket                                                      |                               share |
+| ----------------------------------------------------------- | ----------------------------------: |
+| mimalloc alloc/free (76 M allocations for one small script) |                               ~22 % |
+| `Rc` drop chains (Node, ClosureCode, Field, Vec)            |                               ~16 % |
+| lazy machinery (`chase`, `Data::force`, node copies)        |                               ~13 % |
+| `Closure::apply` + argument vectors                         |                                ~7 % |
+| constructor-name `memcmp`                                   |                                ~1 % |
+| generated code proper                                       | the rest (opt-level 3 measured 0 %) |
 
 Allocation sources: `delayN` thunks (`f_` wrappers) 17.8 M, `Closure::bind` 7.5 M, `apply_later` thunks 5.5 M (+ the argument `Vec`), `Closure::apply` 2.4 M, `Data::ready` constructors 2.6 M. GHC wins on a bump allocator, a generational GC, 24-byte cons cells and pointer tagging; the lever available here is **fewer and smaller allocations**.
 
@@ -21,17 +21,17 @@ Allocation sources: `delayN` thunks (`f_` wrappers) 17.8 M, `Closure::bind` 7.5 
 
 ## Landed packages (each row vs the binary before it, hyperfine -N 10 runs, byte-identical output on the gate)
 
-| package | commit | small | medium | peak RSS medium |
-| --- | --- | ---: | ---: | --- |
-| chase move-out, apply fast path, direct tail calls | `6199812` | −4 % | −8 % | = |
-| WP1 thin shared cells | `f11d5f6` | −16 % | −12 % | 1355 → 1252 MiB |
-| WP3 one-allocation closures + WP2 Field 16 bytes | `ddccda5`, `13871e9` | −17 % | −14 % | 1252 → 861 MiB |
-| WP7 direct call when forced next | `9749e67` | −2 % | −2 % | = |
-| WP8 plain `mi_malloc` for ≤ 16-byte alignment | `9985548` | −3 % | −8 % | 861 → 779 MiB |
-| WP4 constructor tags (`u32` switch instead of `memcmp`) | `640db5a` | = | = | 779 → 769 MiB |
-| WP11 thunk path + WP12 constructor cell (microbench-driven) | `13eaa30`, `e1e5d55` | −16 % | −10 % | = |
-| WP10 call path (microbench-driven) | `fab9d15` | −4 % | −6 % | = |
-| WP14 loops instead of trampolines (emitter) | `25bc483` | −7 % | −8 % | 767 → 789 MiB |
+| package                                                     | commit               | small | medium | peak RSS medium |
+| ----------------------------------------------------------- | -------------------- | ----: | -----: | --------------- |
+| chase move-out, apply fast path, direct tail calls          | `6199812`            |  −4 % |   −8 % | =               |
+| WP1 thin shared cells                                       | `f11d5f6`            | −16 % |  −12 % | 1355 → 1252 MiB |
+| WP3 one-allocation closures + WP2 Field 16 bytes            | `ddccda5`, `13871e9` | −17 % |  −14 % | 1252 → 861 MiB  |
+| WP7 direct call when forced next                            | `9749e67`            |  −2 % |   −2 % | =               |
+| WP8 plain `mi_malloc` for ≤ 16-byte alignment               | `9985548`            |  −3 % |   −8 % | 861 → 779 MiB   |
+| WP4 constructor tags (`u32` switch instead of `memcmp`)     | `640db5a`            |     = |      = | 779 → 769 MiB   |
+| WP11 thunk path + WP12 constructor cell (microbench-driven) | `13eaa30`, `e1e5d55` | −16 % |  −10 % | =               |
+| WP10 call path (microbench-driven)                          | `fab9d15`            |  −4 % |   −6 % | =               |
+| WP14 loops instead of trampolines (emitter)                 | `25bc483`            |  −7 % |   −8 % | 767 → 789 MiB   |
 
 Instruction counts on the small script: 7.58 G → 5.34 G (WP1–3) → 5.26 G (WP7) → 4.71 G (WP8) → 4.57 G (WP4) → 3.99 G (WP11+12) → 3.74 G (WP10) → **3.45 G (WP14), −54 % cumulative**. On CI's bench the compiled program went from ~20× to ~8× slower than upstream.
 

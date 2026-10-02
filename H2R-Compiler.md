@@ -22,19 +22,19 @@ Libraries are compiled into the world from source: `containers`, `transformers`,
 
 ## Crates (`crates/`)
 
-| crate | role |
-| --- | --- |
-| `h2r-cli` | the `h2r` binary: `extract` (program, library, canary, matrix, interfaces), `lower`, surveys |
-| `h2r-core-ir` | the Core dump model |
-| `h2r-analysis` | the M1–M2.4 censuses and proofs (residual laziness, tuple transport, dictionary flow…) |
-| `h2r-lower` | NIR, its verifier, specialisation worklist, and the Rust **emitter** (`emit.rs`, `census.rs`) |
-| `h2r-rt` | the runtime: `Shared<T>` cells, thunks, closures, constructors, forcing, the stats census; `PERF.md` lives here |
-| `h2r-alloc` | the binary's allocator (mimalloc, called with plain `mi_malloc` for alignment ≤ 16) as a crate, so the microbench pays the same cost |
-| `h2r-build` | drives the extraction/lowering pipeline from `build.rs` scripts, cached layer by layer |
+| crate                                       | role                                                                                                                                                                            |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `h2r-cli`                                   | the `h2r` binary: `extract` (program, library, canary, matrix, interfaces), `lower`, surveys                                                                                    |
+| `h2r-core-ir`                               | the Core dump model                                                                                                                                                             |
+| `h2r-analysis`                              | the M1–M2.4 censuses and proofs (residual laziness, tuple transport, dictionary flow…)                                                                                          |
+| `h2r-lower`                                 | NIR, its verifier, specialisation worklist, and the Rust **emitter** (`emit.rs`, `census.rs`)                                                                                   |
+| `h2r-rt`                                    | the runtime: `Shared<T>` cells, thunks, closures, constructors, forcing, the stats census; `PERF.md` lives here                                                                 |
+| `h2r-alloc`                                 | the binary's allocator (mimalloc, called with plain `mi_malloc` for alignment ≤ 16) as a crate, so the microbench pays the same cost                                            |
+| `h2r-build`                                 | drives the extraction/lowering pipeline from `build.rs` scripts, cached layer by layer                                                                                          |
 | `hs-libraries`, `hs-shellcheck`, `hs-entry` | the generated-code layer crates (libraries' Core, ShellCheck's Core, the entry point); `hs-shellcheck`'s build also produces the GHC oracle binary under `build/dist-newstyle/` |
-| `shellcheck-core`, `rshellcheck` | the compiled program's library and CLI; `cargo build --release -p rshellcheck` runs the whole pipeline |
-| `h2r-canary` | the differential canary: a declarative fixture table, emitted + compiled + run against the Haskell oracle in parallel (20 838 comparisons, 163 evidence checks) |
-| `h2r-conformance` | gate/fuzz/corpus against the GHC oracle for the compiled ShellCheck binary (`--candidate`) |
+| `shellcheck-core`, `rshellcheck`            | the compiled program's library and CLI; `cargo build --release -p rshellcheck` runs the whole pipeline                                                                          |
+| `h2r-canary`                                | the differential canary: a declarative fixture table, emitted + compiled + run against the Haskell oracle in parallel (20 838 comparisons, 163 evidence checks)                 |
+| `h2r-conformance`                           | gate/fuzz/corpus against the GHC oracle for the compiled ShellCheck binary (`--candidate`)                                                                                      |
 
 ## Milestones (state on the branch)
 
@@ -49,16 +49,16 @@ Open compiler items (from `todo.md`): IO story (`State# RealWorld`, where IO is 
 
 ## Build and verification costs
 
-| step | time | notes |
-| --- | ---: | --- |
-| `cargo test -p h2r-rt` | seconds | unit tests, allocation budgets (`tests/alloc.rs`), layout pins (`tests/layout.rs`) |
-| Miri on `h2r-rt` | ~2 min | `MIRIFLAGS='-Zmiri-disable-isolation -Zmiri-ignore-leaks' cargo +nightly miri test -p h2r-rt -- --skip a_million_indirections`; the knot test leaks two allocations by design |
-| `cargo test -p h2r-lower` | ~1.5 min | emitter tests |
-| `CI=1 cargo build --release --locked -p rshellcheck` | **25–35 min** | the whole extraction/lowering/emission pipeline plus rustc on ~46 k emitted functions; run alone |
-| `h2r-conformance gate --candidate target/release/rshellcheck --oracle <GHC shellcheck>` | ~2 min | 0 differences required |
-| `cargo test --workspace` | ~10 min | |
-| `mise run perf:ab` | minutes | parity, then hyperfine and peak RSS, baseline vs candidate binary |
-| `mise run rt:instrs` (`scripts/rt-instrs.sh`) | ~10 s | deterministic callgrind Ir/op for the runtime hot paths; no rebuild |
+| step                                                                                    |          time | notes                                                                                                                                                                         |
+| --------------------------------------------------------------------------------------- | ------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cargo test -p h2r-rt`                                                                  |       seconds | unit tests, allocation budgets (`tests/alloc.rs`), layout pins (`tests/layout.rs`)                                                                                            |
+| Miri on `h2r-rt`                                                                        |        ~2 min | `MIRIFLAGS='-Zmiri-disable-isolation -Zmiri-ignore-leaks' cargo +nightly miri test -p h2r-rt -- --skip a_million_indirections`; the knot test leaks two allocations by design |
+| `cargo test -p h2r-lower`                                                               |      ~1.5 min | emitter tests                                                                                                                                                                 |
+| `CI=1 cargo build --release --locked -p rshellcheck`                                    | **25–35 min** | the whole extraction/lowering/emission pipeline plus rustc on ~46 k emitted functions; run alone                                                                              |
+| `h2r-conformance gate --candidate target/release/rshellcheck --oracle <GHC shellcheck>` |        ~2 min | 0 differences required                                                                                                                                                        |
+| `cargo test --workspace`                                                                |       ~10 min |                                                                                                                                                                               |
+| `mise run perf:ab`                                                                      |       minutes | parity, then hyperfine and peak RSS, baseline vs candidate binary                                                                                                             |
+| `mise run rt:instrs` (`scripts/rt-instrs.sh`)                                           |         ~10 s | deterministic callgrind Ir/op for the runtime hot paths; no rebuild                                                                                                           |
 
 The binary is 138 MiB (vs 15.5 MiB upstream, 5.3 MiB rust-port). Startup is ~28 ms because of the size and the literal/site tables.
 

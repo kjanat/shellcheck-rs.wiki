@@ -27,14 +27,14 @@ Dependencies of the library: `regex` (mirrors regex-tdfa) and, since WP-R1, `im-
 
 The oracle is the Haskell binary built from the same tree (`.cache/shellcheck-oracle` in CI; `--oracle PATH` or `ORACLE=` otherwise). The banner says MISMATCH if the oracle's version is not the tree's.
 
-| command | what it does | invariant |
-| --- | --- | --- |
-| `gate` | extracts the shell script from every `prop_` in `src/ShellCheck/**/*.hs` (2026 of 2252) plus 22 optional-check examples, runs both tools' full pipeline, compares the whole json1 payload | **0 divergences**; prints `2048 agree, 0 diverge, 0 sanctioned deviations` |
-| `fuzz --seed N --iterations K` | generated + mutated shell through both tools; shrinks reproducers; survives oracle crashes (re-runs the batch one script at a time) | **0 divergences** for seed 0 ×2000 and the wide seeds in `DIVERGENCES.md` (1013, 148, 156 ×4000); CI uses the run number as seed |
-| `shells --iterations N` | both tools against bash, dash, ksh93, busybox `-n`: external validity | a missing shell is reported, never skipped |
-| `audit` | where the port rewinds over a commitment instead of using `try` (needs a **debug** build) | |
-| `snapshot [--write]` | freeze/check the port's own behaviour on 2026 property scripts + 2000 generated inputs × 6 dialect settings = 4026 entries | unchanged, or regenerated with the reason in the commit |
-| `bench --input FILE` / `--lines N --seed S` | per-phase in-process timing: parse, maps, cfg, params-other, checks, resolve (a residual) | |
+| command                                     | what it does                                                                                                                                                                              | invariant                                                                                                                        |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `gate`                                      | extracts the shell script from every `prop_` in `src/ShellCheck/**/*.hs` (2026 of 2252) plus 22 optional-check examples, runs both tools' full pipeline, compares the whole json1 payload | **0 divergences**; prints `2048 agree, 0 diverge, 0 sanctioned deviations`                                                       |
+| `fuzz --seed N --iterations K`              | generated + mutated shell through both tools; shrinks reproducers; survives oracle crashes (re-runs the batch one script at a time)                                                       | **0 divergences** for seed 0 ×2000 and the wide seeds in `DIVERGENCES.md` (1013, 148, 156 ×4000); CI uses the run number as seed |
+| `shells --iterations N`                     | both tools against bash, dash, ksh93, busybox `-n`: external validity                                                                                                                     | a missing shell is reported, never skipped                                                                                       |
+| `audit`                                     | where the port rewinds over a commitment instead of using `try` (needs a **debug** build)                                                                                                 |                                                                                                                                  |
+| `snapshot [--write]`                        | freeze/check the port's own behaviour on 2026 property scripts + 2000 generated inputs × 6 dialect settings = 4026 entries                                                                | unchanged, or regenerated with the reason in the commit                                                                          |
+| `bench --input FILE` / `--lines N --seed S` | per-phase in-process timing: parse, maps, cfg, params-other, checks, resolve (a residual)                                                                                                 |                                                                                                                                  |
 
 In CI every finding is also a GitHub Actions annotation (via the `actions-rs` crate): `error` for a divergence pointing at the `prop_` file and line, `warning` for an oracle crash, `notice` for a sanctioned deviation.
 
@@ -63,12 +63,12 @@ In CI every finding is also a GitHub Actions annotation (via the `actions-rs` cr
 
 ## Fast loops (measured in the cloud container)
 
-| loop | time |
-| --- | ---: |
-| `cargo test -p shellcheck-rs` | ~25 s (incremental) |
-| `cargo build --release` (CLI + harness, thin LTO) | 40 s – 4 min |
-| `conformance gate --quiet` | ~10 s |
-| `conformance fuzz --seed 0 --iterations 2000` | 1–3 min |
-| `conformance snapshot` | seconds |
-| byte parity on the four corpus scripts (sha256 of stdout, both formats) | seconds |
-| callgrind on `large.sh` | ~1 min |
+| loop                                                                    |                time |
+| ----------------------------------------------------------------------- | ------------------: |
+| `cargo test -p shellcheck-rs`                                           | ~25 s (incremental) |
+| `cargo build --release` (CLI + harness, thin LTO)                       |        40 s – 4 min |
+| `conformance gate --quiet`                                              |               ~10 s |
+| `conformance fuzz --seed 0 --iterations 2000`                           |             1–3 min |
+| `conformance snapshot`                                                  |             seconds |
+| byte parity on the four corpus scripts (sha256 of stdout, both formats) |             seconds |
+| callgrind on `large.sh`                                                 |              ~1 min |

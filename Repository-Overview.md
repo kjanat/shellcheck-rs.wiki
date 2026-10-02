@@ -2,13 +2,13 @@
 
 ## Branches
 
-| branch | base | commits past master | purpose |
-| --- | --- | ---: | --- |
-| `master` | upstream `koalaman/shellcheck` at `9af7ee2` (merge of upstream PR #3445) | 0 | the Haskell ShellCheck 0.11.0 code, built with cabal; it is the **oracle** |
-| `rust-port` | master | 211 | hand-written Rust port in `rust/` plus the conformance harness, `DIVERGENCES.md`, `PARITY-NOTES.md`, `rust/PERF.md` |
-| `h2r-compiler` | master | 179 | GHC-Core-to-Rust compiler (`compiler/`, `crates/h2r-*`), the generated-program layer crates (`crates/hs-*`, `crates/shellcheck-core`, `crates/rshellcheck`), `crates/h2r-rt/PERF.md` |
-| `bench` | master | 7 | benchmark harness in `bench/`, `.github/workflows/bench.yml`, archived results under `bench/results/` |
-| `claude/bench-9w9ers` | | | the session branch the bench work was developed on before it was pushed to `bench`; nothing unique lives there |
+| branch                | base                                                                     | commits past master | purpose                                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------ | ------------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `master`              | upstream `koalaman/shellcheck` at `9af7ee2` (merge of upstream PR #3445) |                   0 | the Haskell ShellCheck 0.11.0 code, built with cabal; it is the **oracle**                                                                                                           |
+| `rust-port`           | master                                                                   |                 211 | hand-written Rust port in `rust/` plus the conformance harness, `DIVERGENCES.md`, `PARITY-NOTES.md`, `rust/PERF.md`                                                                  |
+| `h2r-compiler`        | master                                                                   |                 179 | GHC-Core-to-Rust compiler (`compiler/`, `crates/h2r-*`), the generated-program layer crates (`crates/hs-*`, `crates/shellcheck-core`, `crates/rshellcheck`), `crates/h2r-rt/PERF.md` |
+| `bench`               | master                                                                   |                   7 | benchmark harness in `bench/`, `.github/workflows/bench.yml`, archived results under `bench/results/`                                                                                |
+| `claude/bench-9w9ers` |                                                                          |                     | the session branch the bench work was developed on before it was pushed to `bench`; nothing unique lives there                                                                       |
 
 All three experiment branches keep the upstream Haskell tree in place (`src/ShellCheck/*.hs`, `ShellCheck.cabal`, `test/`) because every one of them builds the Haskell binary as its oracle. Each branch has its own `mise.toml` and `mise.lock`; the bench branch builds the other two in git worktrees using *their* lockfiles.
 
@@ -21,11 +21,11 @@ Both PRs were watched from the Claude session through the server-side webhook su
 
 ## CI workflows
 
-| workflow | branch | what it runs |
-| --- | --- | --- |
+| workflow                                             | branch    | what it runs                                                                                                                                                                                                                                                                                                                                             |
+| ---------------------------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `.github/workflows/rust.yml` "Rust port conformance" | rust-port | actionlint; format + `cargo lint` (clippy `--workspace --all-targets --all-features -D warnings -D clippy::all`); build the Haskell oracle with cabal (cached), `cargo build --release`, `cargo test -p shellcheck-rs`, `cargo test -p shellcheck-cli`, `cargo conformance-gate`, `cargo conformance-fuzz --seed "$GITHUB_RUN_NUMBER" --iterations 4000` |
-| `.github/workflows/bench.yml` | bench | resolve candidates → build each in its own job with a content-keyed binary cache → measure all three on one runner → report in the job summary, raw data as the `bench-results` artifact |
-| upstream `build.yml` and friends | all | inherited from koalaman |
+| `.github/workflows/bench.yml`                        | bench     | resolve candidates → build each in its own job with a content-keyed binary cache → measure all three on one runner → report in the job summary, raw data as the `bench-results` artifact                                                                                                                                                                 |
+| upstream `build.yml` and friends                     | all       | inherited from koalaman                                                                                                                                                                                                                                                                                                                                  |
 
 The fuzz seed in the rust-port workflow is the run number, so **every CI run fuzzes a different seed** ("seed roulette"). A docs-only push can therefore fail CI by exposing a latent divergence; that is by design and it is how seed 156 was found (see [[Rust Port]]).
 

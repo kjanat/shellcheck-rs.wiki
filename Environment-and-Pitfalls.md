@@ -4,20 +4,20 @@ Concrete facts about the cloud container the work was done in, and the mistakes 
 
 ## Useful paths and commands
 
-| what | where / how |
-| --- | --- |
-| GHC oracle binary (built by the h2r `hs-shellcheck` layer) | `.bench/target/h2r/h2r/hs-shellcheck/build/dist-newstyle/build/x86_64-linux/ghc-9.6.7/ShellCheck-0.11.0/x/shellcheck/build/shellcheck/shellcheck` |
-| rust-port release binaries | `.bench/target/rust-port/release/{rshellcheck,conformance}` (`CARGO_TARGET_DIR=.bench/target/rust-port cargo build --release`) |
-| rust-port test target | `.bench/target/rust-port-tests` |
-| h2r release target (7.6 GB, holds the oracle too; keep) | `.bench/target/h2r` |
-| h2r workspace-test target (4 GB, deletable) | `.bench/target/h2r-tests` |
-| bench corpus | `.bench/corpus/{startup,small,medium,large}.sh`, `.bench/corpus/many/*.sh` (`mise run bench:corpus` on the bench branch) |
-| per-round h2r binaries kept for A/B | `.bench/bin/h2r-wp14/shellcheck` etc. |
-| hyperfine on rust-port (not in its mise.toml) | `mise exec hyperfine@1.20.0 -- hyperfine -N -w 2 -r 10 -i "<cmd>" ...` |
-| peak RSS of one run (no `/usr/bin/time` in the container) | Python: `os.fork` + `os.execv`, `os.wait4(pid, 0)[2].ru_maxrss // 1024` MiB |
-| callgrind | `valgrind --tool=callgrind --callgrind-out-file=OUT BIN -f gcc /abs/path/script.sh >/dev/null`; totals from `grep '^totals' OUT`; `callgrind_annotate [--inclusive=yes] [--tree=caller|calling] OUT` |
-| dprint on rust-port | `mise exec -- dprint check` / `fmt` (`dprint` itself is not on PATH; `~/.local/share/mise/installs/dprint/<ver>/dprint` works too) |
-| wait for a background job without polling | `tail --pid=<PID> -f /dev/null` (the container's permission layer blocks foreground `sleep`) |
+| what                                                       | where / how                                                                                                                                                                                |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GHC oracle binary (built by the h2r `hs-shellcheck` layer) | `.bench/target/h2r/h2r/hs-shellcheck/build/dist-newstyle/build/x86_64-linux/ghc-9.6.7/ShellCheck-0.11.0/x/shellcheck/build/shellcheck/shellcheck`                                          |
+| rust-port release binaries                                 | `.bench/target/rust-port/release/{rshellcheck,conformance}` (`CARGO_TARGET_DIR=.bench/target/rust-port cargo build --release`)                                                             |
+| rust-port test target                                      | `.bench/target/rust-port-tests`                                                                                                                                                            |
+| h2r release target (7.6 GB, holds the oracle too; keep)    | `.bench/target/h2r`                                                                                                                                                                        |
+| h2r workspace-test target (4 GB, deletable)                | `.bench/target/h2r-tests`                                                                                                                                                                  |
+| bench corpus                                               | `.bench/corpus/{startup,small,medium,large}.sh`, `.bench/corpus/many/*.sh` (`mise run bench:corpus` on the bench branch)                                                                   |
+| per-round h2r binaries kept for A/B                        | `.bench/bin/h2r-wp14/shellcheck` etc.                                                                                                                                                      |
+| hyperfine on rust-port (not in its mise.toml)              | `mise exec hyperfine@1.20.0 -- hyperfine -N -w 2 -r 10 -i "<cmd>" ...`                                                                                                                     |
+| peak RSS of one run (no `/usr/bin/time` in the container)  | Python: `os.fork` + `os.execv`, `os.wait4(pid, 0)[2].ru_maxrss // 1024` MiB                                                                                                                |
+| callgrind                                                  | ``valgrind --tool=callgrind --callgrind-out-file=OUT BIN -f gcc /abs/path/script.sh >/dev/null``; totals from ``grep '^totals' OUT``; `callgrind_annotate [--inclusive=yes] [--tree=caller | calling] OUT` |
+| dprint on rust-port                                        | `mise exec -- dprint check` / `fmt` (`dprint` itself is not on PATH; `~/.local/share/mise/installs/dprint/<ver>/dprint` works too)                                                         |
+| wait for a background job without polling                  | `tail --pid=<PID> -f /dev/null` (the container's permission layer blocks foreground `sleep`)                                                                                               |
 
 Disk: the writable allowance is per session; `df` shows ~7 GB free after the h2r builds. The permission classifier refused `rm -rf .bench/target/h2r-tests` and `git worktree remove --force` for the 18 finished agent worktrees under `.claude/worktrees` (107 MB) as irreversible destruction; those are left for a human.
 
